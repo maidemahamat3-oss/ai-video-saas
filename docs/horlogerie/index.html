@@ -1,0 +1,371 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HELVA · Manufacture horlogère</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Démo : Manufacture horlogère. Le site avance quand on fait défiler la page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: full-bleed pinned film stages scrubbed by scroll; copy lives in flat ink or signal blocks pinned to the gutters, figures in the opposite corner. */
+:root{
+  --ink:#0b0d10; --paper:#f1efe9; --signal:#d8cdb4; --steel:#8b939c; --line:#2a2e35;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --gl:max(20px,env(safe-area-inset-left,0px)); --gr:max(20px,env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--ink)}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--display);font-size:16px;line-height:1.45;overflow-x:hidden}
+button{font:inherit;color:inherit}
+.x{font-stretch:125%;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:.86}
+.m{font:500 .72rem/1.3 var(--mono);letter-spacing:.11em;text-transform:uppercase}
+.wrap{padding-left:var(--gl);padding-right:var(--gr)}
+
+#pre{position:fixed;inset:0;z-index:50;background:var(--ink);display:flex;flex-direction:column;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 22px) var(--gr) calc(env(safe-area-inset-bottom,0px) + 22px) var(--gl);transition:transform .9s cubic-bezier(.7,0,.2,1)}
+#pre.off{transform:translateY(-101%)}
+#pre .n{font-size:clamp(5rem,26vw,22rem);color:var(--signal);font-variant-numeric:tabular-nums}
+#pre .row{display:flex;justify-content:space-between;gap:16px}
+
+nav{position:fixed;z-index:40;top:0;left:0;right:0;display:flex;align-items:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 14px) var(--gr) 10px var(--gl);color:var(--paper);pointer-events:none}
+nav .logo{font-stretch:125%;font-weight:900;font-size:1.2rem;display:flex;align-items:center;gap:8px;background:var(--ink);padding:8px 10px}
+nav .logo i{width:11px;height:11px;background:var(--signal);display:block}
+nav .sp{margin-left:auto}
+nav button{pointer-events:auto;background:var(--ink);border:1px solid var(--paper);padding:11px 13px;cursor:pointer}
+nav button.plain{border-color:var(--ink)}
+nav button:hover{background:var(--paper);color:var(--ink)}
+button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+@media (max-width:560px){nav .hide-s{display:none}}
+#bar{position:fixed;z-index:42;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;gap:8px;align-items:stretch;max-width:calc(100% - 24px)}
+#bar button{border:0;cursor:pointer;padding:16px 20px;font:500 .8rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;display:flex;align-items:center;gap:10px}
+#next{background:var(--signal);color:var(--ink);font-weight:500}
+#next:hover{background:#fff}
+#auto{background:var(--ink);color:var(--paper);outline:1px solid var(--paper);outline-offset:-1px}
+#auto:hover,#auto.on{background:var(--paper);color:var(--ink)}
+#step{background:var(--ink);color:var(--steel);display:flex;align-items:center;padding:0 14px;font:500 .72rem/1 var(--mono);letter-spacing:.08em;font-variant-numeric:tabular-nums}
+#next svg{width:14px;height:14px;display:block}
+@media (max-width:560px){#bar button{padding:15px 14px;font-size:.72rem}#step{display:none}}
+#rail{position:fixed;z-index:41;right:0;top:0;width:3px;height:100%;pointer-events:none}
+#rail i{display:block;height:100%;background:var(--signal);transform-origin:top;transform:scaleY(0)}
+
+.stage{position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--ink)}
+.win{position:absolute;inset:0;will-change:clip-path}
+.win canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+.hero{height:440vh}
+.hero .top{position:absolute;z-index:2;left:var(--gl);right:var(--gr);top:calc(env(safe-area-inset-top,0px) + 74px);display:flex;justify-content:space-between;gap:16px;color:var(--steel)}
+.hero .hint{position:absolute;z-index:2;left:var(--gl);right:var(--gr);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);display:flex;justify-content:center;align-items:flex-end;gap:16px;color:var(--paper);text-align:center;font-size:.8rem}
+.hero .hint b{display:block;width:1px;height:44px;background:var(--signal);transform-origin:top;animation:drop 1.7s ease-in-out infinite}
+@keyframes drop{0%{transform:scaleY(0)}55%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.hero .copy{position:absolute;z-index:2;left:var(--gl);right:var(--gr);bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
+.hero h1{margin:0;font-size:clamp(2.3rem,7.6vw,7.6rem)}
+.ln{display:block;overflow:hidden;padding-top:.06em}
+.ln>span{display:block;transform:translateY(110%);will-change:transform}
+.hero .sub{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:flex-end;margin-top:22px}
+.hero .sub p{margin:0;max-width:25rem;font-size:1.08rem;background:var(--ink);padding:12px 14px;min-width:0}
+.tag{display:inline-block;background:var(--signal);color:var(--ink);padding:7px 10px}
+
+.band{background:var(--signal);color:var(--ink);overflow:hidden;padding:18px 0 14px}
+.band div{white-space:nowrap;font-size:clamp(2rem,6.5vw,5.6rem);will-change:transform}
+.band div+div{color:transparent;-webkit-text-stroke:1.5px var(--ink)}
+
+.say{background:var(--paper);color:var(--ink);padding-top:16vh;padding-bottom:16vh}
+.say .m{display:flex;gap:10px;align-items:center;margin-bottom:28px}
+.say .m::before{content:"";width:30px;height:2px;background:var(--ink)}
+.say p{margin:0;font-stretch:112%;font-weight:800;font-size:clamp(1.9rem,5.6vw,5.2rem);line-height:1.02;letter-spacing:-.02em;max-width:19ch}
+.say p span{opacity:.14;transition:opacity .25s}
+.say p span.on{opacity:1}
+.say .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:26px 30px;margin-top:9vh;border-top:2px solid var(--ink);padding-top:22px}
+.say .facts b{display:block;font-stretch:125%;font-weight:900;font-size:clamp(2.2rem,5vw,4rem);line-height:1;font-variant-numeric:tabular-nums}
+.say .facts span{font:400 .72rem/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+
+.ch{height:340vh}
+.ch .idx{position:absolute;z-index:2;left:var(--gl);top:calc(env(safe-area-inset-top,0px) + 74px);display:flex;gap:8px;align-items:center}
+.ch .idx span{background:var(--ink);padding:7px 10px}
+.ch .idx span.tag{background:var(--signal)}
+.ch .copy{position:absolute;z-index:2;left:var(--gl);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);width:min(31rem,calc(100% - var(--gl) - var(--gr)));background:var(--ink);padding:24px 24px 26px;will-change:transform,opacity}
+.ch.r .copy{left:auto;right:var(--gr)}
+.ch h2{margin:0 0 12px;font-stretch:118%;font-weight:900;font-size:clamp(1.9rem,4.4vw,3.5rem);line-height:.95;letter-spacing:-.02em;text-transform:uppercase;text-wrap:balance}
+.ch .copy p{margin:0;color:#c9ccd1;max-width:27rem}
+.ch .fig{position:absolute;z-index:2;right:var(--gr);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);text-align:right;will-change:opacity}
+.ch.r .fig{right:auto;left:var(--gl);text-align:left}
+.ch .fig b{display:block;font-stretch:125%;font-weight:900;font-size:clamp(3.4rem,12vw,11rem);line-height:.82;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#fff}
+.ch .fig .m{display:inline-block;background:var(--signal);color:var(--ink);padding:6px 9px;margin-bottom:10px}
+.ticks{display:flex;gap:5px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.ch.r .ticks{justify-content:flex-start}
+.ticks span{font:500 .62rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 7px;background:var(--ink);color:var(--steel)}
+.ticks span.on{background:var(--signal);color:var(--ink)}
+.ruler{position:absolute;z-index:2;right:var(--gr);top:20vh;bottom:36vh;width:46px;display:flex;flex-direction:column-reverse;gap:4px}
+.ch.r .ruler{right:auto;left:var(--gl)}
+.ruler i{flex:1;background:rgba(255,255,255,.28);display:block;transform-origin:right;transition:background .2s}
+.ruler i.on{background:var(--signal)}
+@media (max-width:760px){
+  .ch .fig,.ch.r .fig{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 112px);right:var(--gr);left:auto;text-align:right}
+  .ch.r .ticks{justify-content:flex-end}
+  .ch .copy,.ch.r .copy{left:var(--gl);right:var(--gr);width:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);padding:16px}
+  .ruler,.ch.r .ruler{top:34vh;bottom:44vh;width:26px;right:var(--gr);left:auto}
+  .ticks span:not(.on){display:none}
+}
+
+.hz{height:340vh;background:var(--paper);color:var(--ink)}
+.hz .pin{background:var(--paper);display:flex;flex-direction:column;justify-content:center}
+.hz .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:4vh}
+.hz h2{margin:0;font-size:clamp(2.4rem,8vw,7rem)}
+.track{display:flex;gap:22px;padding-left:var(--gl);padding-right:var(--gr);will-change:transform;width:max-content}
+.card{width:min(74vw,520px);flex:none;min-width:0}
+.card .im{aspect-ratio:9/5;overflow:hidden;background:var(--ink)}
+.card img{display:block;width:118%;max-width:none;height:100%;object-fit:cover;will-change:transform}
+.card h3{margin:14px 0 4px;font-stretch:118%;font-weight:900;text-transform:uppercase;font-size:1.5rem;line-height:1;letter-spacing:-.01em}
+.card .m{display:flex;justify-content:space-between;gap:12px;border-top:2px solid var(--ink);padding-top:9px;margin-top:10px}
+.card p{margin:0;color:#3d424a}
+
+.end{height:300vh}
+.end .copy{position:absolute;z-index:2;left:var(--gl);right:var(--gr);top:50%;transform:translateY(-50%);text-align:left}
+.end h2{margin:0;font-size:clamp(2.8rem,12vw,12.5rem);color:#fff}
+.end .tag{margin-bottom:18px}
+
+.cta{background:var(--signal);color:var(--ink);padding-top:14vh;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}
+.cta h2{margin:0;font-size:clamp(2.7rem,10.5vw,11rem)}
+.cta .row{display:flex;flex-wrap:wrap;gap:26px 70px;margin-top:8vh;align-items:flex-start}
+.cta .row>*{min-width:0}
+.cta p{margin:0;max-width:30rem;font-size:1.12rem}
+.cta .note{font:400 .8rem/1.55 var(--mono);max-width:27rem;border-top:2px solid var(--ink);padding-top:12px}
+.cta button{background:var(--ink);color:var(--paper);border:0;padding:16px 22px;cursor:pointer;margin-top:18px}
+.cta button:hover{background:#000}
+.cta .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 30px;margin-top:12vh;border-top:2px solid var(--ink);padding-top:14px}
+@media (prefers-reduced-motion:reduce){.hero .hint b{animation:none}#pre{transition:none}}
+</style>
+
+<div id="pre"><div class="row m"><span>HELVA</span><span data-i="pre">Ouverture</span></div><div class="x n" id="preN">000</div></div>
+
+<nav>
+  <div class="logo"><i></i>HELVA</div>
+  <span class="sp"></span>
+  <button type="button" class="m" data-go="cta" data-i="n3">Lancer un projet</button>
+  <button type="button" class="m" id="lang" aria-label="Changer de langue">EN</button>
+</nav>
+<div id="rail"><i></i></div>
+<div id="bar">
+  <button type="button" id="auto"><span data-i="auto">Visite automatique</span></button>
+  <span id="step">1 / 7</span>
+  <button type="button" id="next"><span data-i="next">Suivant</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v11M2 7l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+</div>
+
+<section class="stage hero" id="hero" data-seq="h" data-n="28">
+  <div class="pin">
+    <div class="win"><canvas></canvas></div>
+    <div class="top m" data-fade="out"><span data-i="h0a">Manufacture horlogère</span><span data-i="h0b">Depuis 1973</span></div>
+    <div class="hint m" data-fade="out"><span data-i="hint">Faites défiler, ou cliquez sur Suivant</span></div>
+    <div class="copy">
+      <h1 class="x"><span class="ln"><span data-i="h10">Deux cent</span></span><span class="ln"><span data-i="h11">douze pièces.</span></span><span class="ln"><span data-i="h12">Un seul geste.</span></span></h1>
+      <div class="sub" data-fade="in"><p data-i="heroP">Des mouvements conçus et assemblés dans notre atelier. Continuez à défiler : entrez dans le calibre.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band x" aria-hidden="true">
+  <div id="mq1">Calibre maison / Remontage manuel / Réserve 72 h / Calibre maison / Remontage manuel / Réserve 72 h / Calibre maison / Remontage manuel / Réserve 72 h / Calibre maison / Remontage manuel / Réserve 72 h / </div>
+  <div id="mq2">Acier / Or / Saphir / Séries numérotées / Acier / Or / Saphir / Séries numérotées / Acier / Or / Saphir / Séries numérotées / Acier / Or / Saphir / Séries numérotées / </div>
+</section>
+
+<section class="say wrap" id="say">
+  <div class="m" data-i="sayE">Qui nous sommes</div>
+  <p id="sayP" data-i="sayP">Ce qui fait une montre ne se voit pas. Nous avons donc ouvert le fond, pour que vous puissiez regarder travailler ce que vous portez.</p>
+  <div class="facts"><div><b data-count="212">212</b><span data-i="f0">composants par calibre</span></div><div><b data-count="72">72</b><span data-i="f1">heures de réserve</span></div><div><b data-count="38">38</b><span data-i="f2">horlogers</span></div><div><b data-count="600">600</b><span data-i="f3">montres par an</span></div></div>
+</section>
+
+<section class="stage ch" id="ch1" data-seq="a" data-n="28">
+  <div class="pin">
+    <div class="win"><canvas></canvas></div>
+    <div class="idx m"><span class="tag">01 / 03</span><span data-i="a0">Calibre</span></div>
+    <div class="copy"><h2 data-i="a1">Tout tient dans trente millimètres.</h2><p data-i="a2">Platine, ponts et rouages sont décorés à la main, y compris les faces que personne ne verra.</p></div>
+    <div class="fig"><span class="m" data-i="a3">alternances par heure</span><b data-from="0" data-to="28800">0</b></div>
+  </div>
+</section>
+<section class="stage ch r" id="ch2" data-seq="b" data-n="28">
+  <div class="pin">
+    <div class="win"><canvas></canvas></div>
+    <div class="idx m"><span class="tag">02 / 03</span><span data-i="b0">Cadran</span></div>
+    <div class="copy"><h2 data-i="b1">Puis le temps prend un visage.</h2><p data-i="b2">Index posés un à un, aiguilles bleuies à la flamme. Un cadran passe par onze mains.</p></div>
+    <div class="fig"><span class="m" data-i="b3">opérations par cadran</span><b data-from="0" data-to="64">0</b></div>
+  </div>
+</section>
+<section class="stage ch" id="ch3" data-seq="c" data-n="28">
+  <div class="pin">
+    <div class="win"><canvas></canvas></div>
+    <div class="idx m"><span class="tag">03 / 03</span><span data-i="c0">Poignet</span></div>
+    <div class="copy"><h2 data-i="c1">Et elle part vivre.</h2><p data-i="c2">Chaque montre est portée et contrôlée quinze jours avant de quitter l'atelier.</p></div>
+    <div class="fig"><span class="m" data-i="c3">jours de contrôle</span><b data-from="0" data-to="15">0</b></div>
+  </div>
+</section>
+
+<section class="stage end" id="end" data-seq="e" data-n="28">
+  <div class="pin">
+    <div class="win"><canvas></canvas></div>
+    <div class="copy"><span class="tag m" data-i="e0">Série numérotée</span><h2 class="x"><span class="ln"><span data-i="e1">À l'heure,</span></span><span class="ln"><span data-i="e2">longtemps.</span></span></h2></div>
+  </div>
+</section>
+
+<section class="cta wrap" id="cta">
+  <h2 class="x"><span data-i="k1">Votre métier</span><br><span data-i="k2">peut parler</span><br><span data-i="k3">tout seul.</span></h2>
+  <div class="row">
+    <p data-i="kp">Vous venez de comprendre notre métier en une minute, sans lire une brochure. Vos produits, votre atelier et votre méthode peuvent se montrer de la même façon.</p>
+    <div>
+      <p class="note" data-i="note">HELVA est une entreprise fictive : noms, chiffres et textes sont inventés pour cette démo. Les séquences sont des images d'exemple libres de droits. Sur votre site, ce seront les vôtres.</p>
+      <button type="button" class="m" data-go="top" data-i="again">Revoir depuis le début</button>
+    </div>
+  </div>
+  <div class="foot m"><span>HELVA</span><span data-i="foot">Démo de site animé au défilement</span></div>
+</section>
+<noscript><p class="wrap">Cette démo nécessite JavaScript.</p></noscript>
+
+<script>
+(function(){
+"use strict";
+var EN={"pre": "Opening", "n3": "Start a project", "hint": "Scroll, or click Next", "auto": "Auto tour", "next": "Next", "stop": "Stop", "replay": "Replay", "sayE": "Who we are", "k1": "Your business", "k2": "can speak", "k3": "for itself.", "again": "Replay from the top", "foot": "Scroll-driven website demo", "h10": "Two hundred", "h11": "twelve parts.", "h12": "One gesture.", "f0": "parts per calibre", "f1": "hours of reserve", "f2": "watchmakers", "f3": "watches a year", "a0": "Calibre", "a1": "It all fits in thirty millimetres.", "a2": "Mainplate, bridges and wheels are finished by hand, including the faces nobody will see.", "a3": "beats per hour", "b0": "Dial", "b1": "Then time gets a face.", "b2": "Indices set one by one, hands blued over a flame. A dial passes through eleven pairs of hands.", "b3": "steps per dial", "c0": "Wrist", "c1": "And off it goes to live.", "c2": "Every watch is worn and checked for fifteen days before it leaves the workshop.", "c3": "days of testing", "e1": "On time,", "e2": "for good.", "h0a": "Watch manufacture", "h0b": "Since 1973", "heroP": "Movements designed and assembled in our own workshop. Keep scrolling: step inside the calibre.", "sayP": "What makes a watch cannot be seen. So we opened the caseback, and you can watch what you wear at work.", "e0": "Numbered series", "kp": "You just understood what we do in one minute, without reading a brochure. Your products, your workshop and your method can be shown the same way.", "note": "HELVA is a fictional company: names, figures and copy are invented for this demo. The footage is royalty-free sample video. On your site, it will be your own."};
+var FR={stop:"Arrêter",replay:"Revoir"},lang="fr",nodes=[].slice.call(document.querySelectorAll("[data-i]"));
+nodes.forEach(function(n){FR[n.getAttribute("data-i")]=n.textContent;});
+function $(s){return document.querySelector(s);}
+function clamp(x,a,b){return x<a?a:x>b?b:x;}
+function sm(x){x=clamp(x,0,1);return x*x*(3-2*x);}
+function lerp(a,b,t){return a+(b-a)*t;}
+function pad(n,w){n=String(n);while(n.length<w)n="0"+n;return n;}
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- copy ---------- */
+var sayWords=[];
+function splitSay(){var p=$("#sayP"),w=p.textContent.split(" ");p.textContent="";sayWords=w.map(function(t,i){var s=document.createElement("span");s.textContent=t;p.appendChild(s);if(i<w.length-1)p.appendChild(document.createTextNode(" "));return s;});}
+function setLang(l){lang=l;var d=l==="en"?EN:FR;nodes.forEach(function(n){var k=n.getAttribute("data-i");if(d[k])n.textContent=d[k];});
+  document.documentElement.lang=l;$("#lang").textContent=l==="en"?"FR":"EN";splitSay();stages.forEach(function(s){s.lastFig=null;});if(typeof setTour==="function")setTour(touring);}
+$("#lang").addEventListener("click",function(){setLang(lang==="en"?"fr":"en");});
+function fmt(n){try{return n.toLocaleString(lang==="en"?"en-GB":"fr-FR");}catch(e){return String(n);}}
+
+/* ---------- frame sequences ---------- */
+function Seq(key,n){this.key=key;this.n=n;this.im=new Array(n);this.ok=new Array(n);this.done=0;this.started=false;}
+Seq.prototype.load=function(onp){if(this.started)return;this.started=true;var s=this;
+  for(var i=0;i<s.n;i++)(function(i){var im=new Image();im.decoding="async";im.onload=function(){s.ok[i]=true;s.done++;if(onp)onp(s.done/s.n);};im.onerror=function(){s.done++;if(onp)onp(s.done/s.n);};im.src="f/"+s.key+"_"+pad(i+1,2)+".jpg";s.im[i]=im;})(i);};
+Seq.prototype.near=function(i){if(this.ok[i])return this.im[i];for(var d=1;d<this.n;d++){if(this.ok[i-d])return this.im[i-d];if(this.ok[i+d])return this.im[i+d];}return null;};
+function cover(ctx,im,w,h,zoom){var s=Math.max(w/im.naturalWidth,h/im.naturalHeight)*(zoom||1),dw=im.naturalWidth*s,dh=im.naturalHeight*s;ctx.drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh);}
+
+var stages=[].slice.call(document.querySelectorAll(".stage")).map(function(el){
+  var cv=el.querySelector("canvas"),k=el.getAttribute("data-seq");
+  return{el:el,id:el.id,pin:el.querySelector(".pin"),win:el.querySelector(".win"),cv:cv,ctx:cv?cv.getContext("2d"):null,seq:k?new Seq(k,+el.getAttribute("data-n")):null,
+    cur:0,tgt:0,drawn:-1,w:0,h:0,copy:el.querySelector(".copy"),fig:el.querySelector(".fig b"),figBox:el.querySelector(".fig"),ticks:[].slice.call(el.querySelectorAll(".ticks span")),
+    lines:[].slice.call(el.querySelectorAll(".ln>span")),lastFig:null};
+});
+var byId={};stages.forEach(function(s){byId[s.id]=s;});
+var hero=byId.hero,mask=document.createElement("canvas"),mctx=mask.getContext("2d"),fontReady=false;
+var ruler=$(".ruler"),rulerBars=[];if(ruler)for(var r=0;r<16;r++){var b=document.createElement("i");ruler.appendChild(b);rulerBars.push(b);}
+
+var vw=0,vh=0,dpr=1;
+function resize(){vw=window.innerWidth;vh=window.innerHeight;dpr=Math.min(window.devicePixelRatio||1,1.5);
+  stages.forEach(function(s){if(!s.cv)return;s.w=Math.round(vw*dpr);s.h=Math.round(vh*dpr);s.cv.width=s.w;s.cv.height=s.h;s.drawn=-1;});
+  mask.width=hero.w;mask.height=hero.h;}
+window.addEventListener("resize",resize);
+
+function drawSeq(s,p,zoom){var f=p*(s.seq.n-1),i=Math.floor(f),a=f-i,c=s.ctx,im=s.seq.near(i);if(!im)return false;
+  c.globalCompositeOperation="source-over";c.globalAlpha=1;cover(c,im,s.w,s.h,zoom);
+  if(a>.03&&i+1<s.seq.n&&s.seq.ok[i+1]){c.globalAlpha=a;cover(c,s.seq.im[i+1],s.w,s.h,zoom);c.globalAlpha=1;}return true;}
+function scrim(s,a){s.ctx.fillStyle="rgba(8,10,14,"+a+")";s.ctx.fillRect(0,0,s.w,s.h);}
+
+function drawHero(s,p){
+  var c=s.ctx,w=s.w,h=s.h;c.clearRect(0,0,w,h);
+  if(!drawSeq(s,p,1+.06*(1-p)))return;
+  var open=sm((p-.36)/.16);
+  if(open<1){
+    var m=clamp(p/.5,0,1),sc=Math.exp(m*m*Math.log(80));
+    mctx.setTransform(1,0,0,1,0,0);mctx.clearRect(0,0,w,h);
+    if(open>0){mctx.fillStyle="rgba(0,0,0,"+open+")";mctx.fillRect(0,0,w,h);}
+    mctx.fillStyle="#000";mctx.textAlign="center";mctx.textBaseline="middle";
+    var F=100;mctx.font="900 "+F+"px Archivo, Arial Black, Arial, sans-serif";try{mctx.fontStretch="extra-expanded";}catch(e){}
+    var tw=mctx.measureText("HELVA").width||300,size=F*(w*.9)/tw;
+    mctx.font="900 "+size+"px Archivo, Arial Black, Arial, sans-serif";
+    mctx.translate(w/2,h/2);mctx.scale(sc,sc);mctx.fillText("HELVA",-size*.02,size*.04);mctx.setTransform(1,0,0,1,0,0);
+    c.globalCompositeOperation="destination-in";c.drawImage(mask,0,0);c.globalCompositeOperation="source-over";
+  }
+  var dark=sm((p-.5)/.12);if(dark>0)scrim(s,.36*dark);
+  [].forEach.call(s.pin.querySelectorAll('[data-fade="out"]'),function(e){e.style.opacity=(1-sm(p/.1)).toFixed(3);});
+  s.lines.forEach(function(l,i){var t=sm((p-.56-i*.045)/.12);l.style.transform="translateY("+((1-t)*110).toFixed(1)+"%)";});
+  var sub=s.pin.querySelector('[data-fade="in"]'),t2=sm((p-.74)/.1);sub.style.opacity=t2.toFixed(3);sub.style.transform="translateY("+((1-t2)*24).toFixed(1)+"px)";
+}
+function drawChapter(s,p){
+  if(!drawSeq(s,p,1.04))return;scrim(s,.26);
+  var o=sm(p/.16),ix=(1-o)*11,iy=(1-o)*16;s.win.style.clipPath=o<1?"inset("+iy.toFixed(2)+"% "+ix.toFixed(2)+"%)":"none";
+  var a=sm((p-.14)/.1)*(1-sm((p-.93)/.07));
+  if(s.copy){s.copy.style.opacity=a.toFixed(3);s.copy.style.transform="translateY("+((1-sm((p-.14)/.14))*60).toFixed(1)+"px)";}
+  if(s.figBox)s.figBox.style.opacity=a.toFixed(3);
+  var q=clamp((p-.16)/.74,0,1);
+  if(s.fig){var from=+s.fig.getAttribute("data-from"),to=+s.fig.getAttribute("data-to"),pd=+s.fig.getAttribute("data-pad")||0,v=Math.round(lerp(from,to,q)),key=v+lang;
+    if(key!==s.lastFig){s.lastFig=key;s.fig.textContent=pd?pad(v,pd):fmt(v);}}
+  s.ticks.forEach(function(t){t.classList.toggle("on",q>=+t.getAttribute("data-at"));});
+  if(ruler&&s.el.contains(ruler)){var lv=Math.round(q*16);rulerBars.forEach(function(b,i){b.classList.toggle("on",i<lv);});ruler.style.opacity=a.toFixed(3);}
+}
+function drawEnd(s,p){
+  if(!drawSeq(s,p,1.03))return;scrim(s,.18+.3*sm((p-.5)/.4));
+  var o=sm(p/.14),ix=(1-o)*11,iy=(1-o)*16;s.win.style.clipPath=o<1?"inset("+iy.toFixed(2)+"% "+ix.toFixed(2)+"%)":"none";
+  s.lines.forEach(function(l,i){var t=sm((p-.3-i*.08)/.16);l.style.transform="translateY("+((1-t)*110).toFixed(1)+"%)";});
+  s.pin.querySelector(".tag").style.opacity=sm((p-.24)/.1).toFixed(3);
+}
+
+/* ---------- scroll ---------- */
+var track=$("#track"),cards=[].slice.call(document.querySelectorAll(".card img")),mq1=$("#mq1"),mq2=$("#mq2"),say=$("#say"),rail=$("#rail i"),counted=false;
+function prog(el){var r=el.getBoundingClientRect(),d=r.height-vh;return{p:d>0?clamp(-r.top/d,0,1):0,top:r.top,bottom:r.bottom};}
+function frame(){
+  requestAnimationFrame(frame);
+  var se=document.scrollingElement||document.documentElement,y=se.scrollTop,max=se.scrollHeight-vh;
+  rail.style.transform="scaleY("+(max>0?y/max:0).toFixed(4)+")";
+  for(var i=0;i<stages.length;i++){var s=stages[i],g=prog(s.el);
+    if(g.bottom<-vh||g.top>vh*2)continue;
+    if(s.seq&&g.top<vh*2.5)s.seq.load();
+    s.tgt=g.p;s.cur=reduce?s.tgt:s.cur+(s.tgt-s.cur)*.14;if(Math.abs(s.tgt-s.cur)<.0004)s.cur=s.tgt;
+    if(s.id==="hz"){if(!track)continue;var tw=track.scrollWidth-vw,e=s.cur;track.style.transform="translateX("+(-e*Math.max(tw,0)).toFixed(1)+"px)";
+      cards.forEach(function(im,k){im.style.transform="translateX("+(-(e*14-k*1.5)).toFixed(2)+"%)";});continue;}
+    var key=s.cur.toFixed(4)+"|"+s.seq.done;if(key===s.drawn)continue;s.drawn=key;
+    if(s.id==="hero")drawHero(s,s.cur);else if(s.id==="end")drawEnd(s,s.cur);else drawChapter(s,s.cur);
+  }
+  mq1.style.transform="translateX("+(-(y*.35)%1400-200).toFixed(1)+"px)";mq2.style.transform="translateX("+((y*.28)%1400-1600).toFixed(1)+"px)";
+  var sr=say.getBoundingClientRect();
+  if(sr.top<vh&&sr.bottom>0){var sp=clamp((vh*.82-sr.top)/(vh*.75),0,1),nOn=Math.round(sp*sayWords.length);for(var k=0;k<sayWords.length;k++)sayWords[k].classList.toggle("on",k<nOn);
+    if(!counted&&sp>.7){counted=true;[].forEach.call(document.querySelectorAll("[data-count]"),function(b){var to=+b.getAttribute("data-count"),t0=performance.now();(function tick(t){var u=clamp((t-t0)/1100,0,1);b.textContent=Math.round(to*sm(u));if(u<1)requestAnimationFrame(tick);})(t0);});}}
+}
+[].forEach.call(document.querySelectorAll("[data-go]"),function(b){b.addEventListener("click",function(){var k=b.getAttribute("data-go"),tg=document.getElementById(k),t=(k==="top"||!tg)?0:tg.getBoundingClientRect().top+(document.scrollingElement||document.documentElement).scrollTop+(k==="cta"?0:vh*.9);window.scrollTo({top:t,behavior:reduce?"auto":"smooth"});});});
+
+/* ---------- guided navigation ---------- */
+var gl=null,touring=false,elNext=$("#next span"),elAuto=$("#auto"),elAutoT=$("#auto span"),elStep=$("#step");
+function T(k){return (lang==="en"?EN:FR)[k];}
+function top(el){return el.getBoundingClientRect().top+(document.scrollingElement||document.documentElement).scrollTop;}
+function stops(){var a=[],se=document.scrollingElement||document.documentElement;
+  function st(id,f){var e=document.getElementById(id);a.push(top(e)+(e.offsetHeight-vh)*f);}
+  st("hero",.88);a.push(top(say)-vh*.1);stages.forEach(function(g){if(g.el.classList.contains("ch"))st(g.id,.64);});if(byId.hz)st("hz",.6);st("end",.75);a.push(se.scrollHeight-vh);return a;}
+function curY(){return (document.scrollingElement||document.documentElement).scrollTop;}
+function glide(to,cb){var from=curY(),d=Math.abs(to-from),dur=reduce?0:clamp(d/vh*850,1500,4600),t0=performance.now(),me={};gl=me;
+  (function step(t){if(gl!==me)return;var u=dur?clamp((t-t0)/dur,0,1):1,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;window.scrollTo(0,from+(to-from)*e);
+    if(u<1)requestAnimationFrame(step);else{gl=null;if(cb)cb();}})(t0);}
+function nextStop(){var a=stops(),y=curY();for(var i=0;i<a.length;i++)if(a[i]>y+24)return a[i];return null;}
+function setTour(on){touring=on;elAuto.classList.toggle("on",on);elAutoT.textContent=T(on?"stop":"auto");}
+function tour(){if(!touring)return;var n=nextStop();if(n===null){setTour(false);return;}glide(n,function(){setTimeout(tour,1500);});}
+function halt(){if(gl){gl=null;}if(touring)setTour(false);}
+$("#next").addEventListener("click",function(){halt();var n=nextStop();glide(n===null?0:n);});
+elAuto.addEventListener("click",function(){if(touring){halt();return;}setTour(true);if(nextStop()===null)glide(0,function(){setTimeout(tour,600);});else tour();});
+["wheel","touchstart","keydown"].forEach(function(ev){window.addEventListener(ev,function(e){if(ev==="keydown"){if(e.key==="ArrowRight"){halt();var n=nextStop();if(n!==null)glide(n);return;}if(e.key==="Tab"||e.key==="Enter"||e.key===" ")return;}
+  if(e.target&&e.target.closest&&e.target.closest("#bar"))return;halt();},{passive:true});});
+function barState(){var a=stops(),y=curY(),k=0;for(var i=0;i<a.length;i++)if(y>=a[i]-30)k=i+1;elStep.textContent=Math.min(k+1,a.length)+" / "+a.length;
+  var last=nextStop()===null,txt=T(last?"replay":"next");if(elNext.textContent!==txt)elNext.textContent=txt;}
+setInterval(barState,300);
+
+/* ---------- boot ---------- */
+var hash=(location.hash||"").replace("#","");
+setLang(hash==="en"||(hash!=="fr"&&!/^fr/i.test(navigator.language||"fr"))?"en":"fr");
+resize();
+var pre=$("#pre"),preN=$("#preN"),shown=0,goal=0,opened=false;
+hero.seq.load(function(f){goal=f;});
+if(document.fonts&&document.fonts.load){document.fonts.load('900 100px Archivo').then(function(){fontReady=true;hero.drawn=-1;},function(){fontReady=true;});}else fontReady=true;
+setTimeout(function(){fontReady=true;},2500);
+(function tickPre(){shown+=(goal-shown)*.12;preN.textContent=pad(Math.round(shown*100),3);
+  if(goal>=1&&fontReady&&shown>.985&&!opened){opened=true;preN.textContent="100";pre.classList.add("off");setTimeout(function(){pre.style.display="none";},1000);
+    stages.filter(function(g){return g.seq&&g.id!=="hero";}).forEach(function(g,i){setTimeout(function(){g.seq.load();},600+i*900);});
+    setTimeout(function(){if(curY()<8&&!gl)glide(stops()[0]);},1500);return;}
+  requestAnimationFrame(tickPre);})();
+setTimeout(function(){if(!opened){goal=1;fontReady=true;}},9000);
+frame();
+})();
+</script>
