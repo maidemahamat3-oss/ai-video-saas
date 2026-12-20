@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Démo · Agent IA de relance commerciale</title>
+<meta name="description" content="Testez un agent IA qui relance vos prospects, répond à leurs premières questions et oriente les intéressés vers votre équipe.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Démo · Agent IA de relance commerciale">
+<meta property="og:description" content="Testez un agent IA qui relance vos prospects, répond à leurs premières questions et oriente les intéressés vers votre équipe.">
+<style>
+  :root {
+    --bg: #f6f3ee;
+    --ink: #17150f;
+    --muted: #6b665c;
+    --line: #e2ddd3;
+    --card: #ffffff;
+    --orange: #e8742a;
+    --orange-dark: #c95e1a;
+    --green: #1f7a52;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 56px 24px 72px; }
+  header { margin-bottom: 40px; }
+  .eyebrow {
+    font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 10px;
+  }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 0 0 16px; letter-spacing: -.02em; }
+  .lead { font-size: 18px; color: #3b382f; max-width: 660px; margin: 0; }
+  section { padding: 36px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 24px; margin: 0 0 6px; letter-spacing: -.01em; }
+  h2 .n {
+    display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 8px;
+    border-radius: 50%; background: var(--orange); color: #fff; font-size: 15px; vertical-align: 3px;
+  }
+  .sub { color: #3b382f; margin: 0 0 22px; max-width: 680px; }
+  form { display: grid; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+  label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+  label small { font-weight: 400; color: var(--muted); }
+  input, textarea {
+    width: 100%; font: inherit; color: var(--ink); background: #fbfaf7;
+    border: 1px solid #d6d0c4; border-radius: 10px; padding: 10px 12px;
+  }
+  textarea { min-height: 92px; resize: vertical; }
+  input:focus, textarea:focus { outline: 2px solid var(--orange); outline-offset: 1px; border-color: var(--orange); }
+  .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 4px; }
+  button {
+    font: inherit; font-weight: 700; font-size: 17px; cursor: pointer;
+    background: var(--orange); color: #fff; border: 0; border-radius: 999px; padding: 13px 26px;
+  }
+  button:hover { background: var(--orange-dark); }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .status { font-size: 15px; color: var(--green); font-weight: 600; }
+  ul.try { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  ul.try li {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 15px;
+  }
+  ul.try li b { display: block; font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: .02em; margin-bottom: 2px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .cols h3 { font-size: 17px; margin: 0 0 10px; }
+  .cols ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: #3b382f; }
+  footer { border-top: 1px solid var(--line); padding-top: 24px; font-size: 13px; color: var(--muted); }
+  footer p { margin: 0 0 8px; }
+  @media (max-width: 640px) {
+    .wrap { padding: 36px 18px 56px; }
+    .row, .cols { grid-template-columns: 1fr; }
+    form { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Démonstration · Agent IA de relance commerciale</p>
+    <h1>Un agent qui relance vos prospects à votre place</h1>
+    <p class="lead">Il relance les prospects qui n'ont pas répondu à vos emails, répond à leurs premières questions et oriente ceux qui sont intéressés vers votre équipe. Testez-le en deux minutes avec votre propre entreprise.</p>
+  </header>
+
+  <section aria-labelledby="s1">
+    <h2 id="s1"><span class="n">1</span>Présentez votre entreprise</h2>
+    <p class="sub">L'agent ne sait que ce que vous écrivez ici. Laissez les champs vides pour tester avec un exemple fictif.</p>
+
+    <form id="setup" autocomplete="off">
+      <div class="row">
+        <div>
+          <label for="entreprise">Nom de l'entreprise</label>
+          <input id="entreprise" name="entreprise" maxlength="80" placeholder="Exemple fictif : Atlas Conseil">
+        </div>
+        <div>
+          <label for="cible">Vos clients cibles</label>
+          <input id="cible" name="cible" maxlength="160" placeholder="Ex. : les dirigeants de PME">
+        </div>
+      </div>
+      <div>
+        <label for="offre">Ce que vous proposez</label>
+        <input id="offre" name="offre" maxlength="200" placeholder="Ex. : un accompagnement en stratégie et en développement commercial">
+      </div>
+      <div>
+        <label for="objectif">Ce que l'agent doit obtenir</label>
+        <input id="objectif" name="objectif" maxlength="160" placeholder="Ex. : obtenir un échange de 20 minutes avec un conseiller">
+      </div>
+      <div>
+        <label for="infos">Informations utiles <small>(facultatif)</small></label>
+        <textarea id="infos" name="infos" maxlength="1200" placeholder="Ex. : diagnostic offert, accompagnement sur 3 mois, interventions sur place ou en visio…"></textarea>
+        <p class="hint">Prix, délais, zones, conditions : l'agent n'utilise que ce qui est écrit ici et n'invente rien d'autre.</p>
+      </div>
+      <div class="actions">
+        <button type="submit" id="go">Lancer la démo</button>
+        <span class="status" id="status" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+  </section>
+
+  <section aria-labelledby="s2">
+    <h2 id="s2"><span class="n">2</span>Jouez le prospect</h2>
+    <p class="sub">Après « Lancer la démo », une fenêtre de discussion s'ouvre (en bas à droite sur ordinateur, en plein écran sur téléphone). L'agent vous écrit comme à un prospect qui a reçu votre email la semaine dernière sans répondre. Répondez comme le ferait un vrai client, par exemple :</p>
+    <ul class="try">
+      <li><b>Demander un prix</b>« C'est combien ? »</li>
+      <li><b>Faire une objection</b>« Pas le temps en ce moment. » ou « On a déjà un prestataire. »</li>
+      <li><b>Tester l'honnêteté</b>« Je parle à un humain ou à un robot ? »</li>
+      <li><b>Écrire en anglais</b>« Hi, can you work with companies outside your country? »</li>
+      <li><b>Se montrer intéressé</b>« Ça m'intéresse, on peut en parler ? »</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="s3">
+    <h2 id="s3">La version complète</h2>
+    <p class="sub">Cette page montre la conversation. Une fois installé chez vous, l'agent travaille avec votre messagerie.</p>
+    <div class="cols">
+      <div>
+        <h3>Ce qu'elle fait</h3>
+        <ul>
+          <li>Des emails de prospection écrits pour votre cible</li>
+          <li>Des relances automatiques, par exemple à J+3 et J+7, par email ou WhatsApp</li>
+          <li>Des réponses aux premières questions, à partir de vos informations</li>
+          <li>Les prospects intéressés transmis à votre équipe, avec un résumé de l'échange</li>
+          <li>L'arrêt immédiat des relances si un prospect le demande</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Ce que l'agent ne fait jamais</h3>
+        <ul>
+          <li>Inventer un prix, un délai, un chiffre ou une référence client</li>
+          <li>Se faire passer pour un humain</li>
+          <li>Insister après un refus</li>
+          <li>Promettre quelque chose au nom de votre équipe</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Démonstration préparée par Maide. Pour la version complète, répondez simplement au message qui vous a donné ce lien.</p>
+    <p>Ce que vous saisissez et la conversation passent par ElevenLabs, le service qui fait fonctionner l'agent. N'y mettez pas d'informations confidentielles.</p>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var AGENT_ID = "agent_3001maa1axxcf1mtp8fzmp3arjja";
+    var DEFAULTS = {
+      entreprise: "Atlas Conseil",
+      offre: "un accompagnement en stratégie et en développement commercial",
+      cible: "les dirigeants de PME",
+      objectif: "obtenir un échange de 20 minutes avec un conseiller",
+      infos: "Aucune information complémentaire."
+    };
+    var scriptLoaded = false;
+
+    function loadWidgetScript() {
+      if (scriptLoaded) return;
+      scriptLoaded = true;
+      var s = document.createElement("script");
+      s.src = "https://unpkg.com/@elevenlabs/convai-widget-embed";
+      s.async = true;
+      s.type = "text/javascript";
+      document.body.appendChild(s);
+    }
+
+    function clean(v) {
+      return String(v || "").replace(/\s+/g, " ").trim();
+    }
+
+    document.getElementById("setup").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var form = e.target;
+      var vars = {};
+      Object.keys(DEFAULTS).forEach(function (k) {
+        var v = clean(form.elements[k].value);
+        vars[k] = v || DEFAULTS[k];
+      });
+
+      var old = document.querySelector("elevenlabs-convai");
+      if (old) old.remove();
+
+      var w = document.createElement("elevenlabs-convai");
+      w.setAttribute("agent-id", AGENT_ID);
+      w.setAttribute("dynamic-variables", JSON.stringify(vars));
+      document.body.appendChild(w);
+      loadWidgetScript();
+
+      document.getElementById("go").textContent = "Relancer avec ces informations";
+      document.getElementById("status").textContent =
+        "C'est parti : l'agent vous a écrit dans la fenêtre en bas à droite. Répondez-lui.";
+    });
+  })();
+</script>
+</body>
+</html>
