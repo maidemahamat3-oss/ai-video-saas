@@ -31,6 +31,7 @@ Pour utiliser ton profil, place `profil.md` dans ce dossier avant d'installer, o
 | Mission | Quand | Résultat |
 |---|---|---|
 | `matin` | tous les jours, 7h50 | la priorité du jour |
+| `marketing` | du lundi au vendredi, 8h25 | cible du jour, message et post pour trouver des clients |
 | `idees` | lundi et jeudi, 9h10 | 5 idées de vidéos |
 | `veille` | mardi et vendredi, 9h20 | tendances, avec les liens |
 | `a-faire` | chaque heure, 9h35 à 20h35 | fait les lignes `- [ ] ...` de `a-faire.md` |
