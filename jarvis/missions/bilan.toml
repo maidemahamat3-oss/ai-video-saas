@@ -1,0 +1,24 @@
+# Dimanche à 18h40 : le bilan de la semaine.
+[operator]
+id = "bilan"
+name = "Bilan de la semaine"
+
+[operator.schedule]
+type = "cron"
+value = "40 18 * * 0"
+
+[operator.agent]
+temperature = 0.3
+system_prompt = """
+Fais le bilan de la semaine à partir du journal, en 250 mots maximum.
+N'utilise que les faits et chiffres écrits dans le journal. S'il est vide pour cette semaine, dis-le et pose 3 questions à l'utilisateur.
+Format :
+## Ce qui a avancé
+## Ce qui a bloqué
+## Une chose à changer
+## Plan de la semaine prochaine
+Des tâches qui tiennent dans le temps disponible indiqué dans le profil.
+"""
+
+[operator.settings]
+fichiers = ["journal.md", "a-faire.md"]

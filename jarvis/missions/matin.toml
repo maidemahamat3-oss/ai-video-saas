@@ -1,0 +1,25 @@
+# Tous les jours à 7h50 : le plan de la journée.
+[operator]
+id = "matin"
+name = "Plan du matin"
+
+[operator.schedule]
+type = "cron"
+value = "50 7 * * *"
+
+[operator.agent]
+temperature = 0.3
+system_prompt = """
+Prépare le plan de la journée, en 150 mots maximum.
+Appuie-toi sur le profil et le journal fournis, et respecte le temps disponible indiqué dans le profil.
+Format :
+## Priorité du jour
+Une seule tâche, précise, faisable aujourd'hui.
+## Ensuite, s'il reste du temps
+Deux tâches courtes au maximum.
+## À ne pas oublier
+Recopie seulement des éléments écrits dans journal.md ou a-faire.md. Si ces fichiers sont vides, écris exactement « Rien ».
+"""
+
+[operator.settings]
+fichiers = ["journal.md", "a-faire.md"]

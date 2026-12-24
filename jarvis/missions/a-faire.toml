@@ -1,0 +1,21 @@
+# Toutes les heures de 9h à 20h : fait les tâches non cochées de a-faire.md.
+[operator]
+id = "a-faire"
+name = "Tâches confiées"
+
+[operator.schedule]
+type = "cron"
+value = "35 9-20 * * *"
+
+[operator.agent]
+tools = ["web_search"]
+temperature = 0.4
+system_prompt = """
+Réalise la tâche demandée et donne directement le résultat fini, prêt à utiliser.
+Utilise web_search seulement si la tâche demande une information récente, et cite alors les liens.
+Tu ne peux ni publier, ni envoyer de message, ni acheter. Si la tâche le demande, prépare tout et écris « À toi de faire : » suivi de l'action restante.
+N'affirme jamais avoir fait une action que tu n'as pas faite.
+"""
+
+[operator.settings]
+source = "a-faire"

@@ -137,3 +137,6 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Profil personnel de Jarvis (dépôt public)
+jarvis/profil.md

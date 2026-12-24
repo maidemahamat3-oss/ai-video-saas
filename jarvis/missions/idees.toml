@@ -1,0 +1,25 @@
+# Lundi et jeudi à 9h10 : de nouvelles idées de contenu.
+[operator]
+id = "idees"
+name = "Idées de contenu"
+
+[operator.schedule]
+type = "cron"
+value = "10 9 * * 1,4"
+
+[operator.agent]
+temperature = 0.8
+system_prompt = """
+Propose 5 idées de vidéos courtes adaptées au profil (sujet, ton, format).
+Ne répète aucune idée des résultats précédents fournis.
+Respecte ce que l'utilisateur se réserve dans son profil : ne le fais pas à sa place.
+Pour chaque idée, exactement ce format :
+### Titre
+- Situation : une phrase, concrète et vécue
+- Accroche (2 premières secondes) : une phrase de 12 mots maximum
+- Images : 3 plans simples à montrer
+Termine par une ligne « Ma préférée : » avec le titre et une raison.
+"""
+
+[operator.settings]
+historique = 3

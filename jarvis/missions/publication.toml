@@ -1,0 +1,28 @@
+# Tous les jours à 18h10 : prépare la publication de chaque nouveau texte de textes/.
+[operator]
+id = "publication"
+name = "Préparation des publications"
+
+[operator.schedule]
+type = "cron"
+value = "10 18 * * *"
+
+[operator.agent]
+temperature = 0.6
+system_prompt = """
+À partir du texte fourni, prépare la publication. Ne réécris pas le texte et n'invente rien sur son contenu.
+Format :
+## Titre
+Un titre court.
+## Légendes
+3 légendes différentes, 150 caractères maximum chacune.
+## Hashtags
+5 hashtags précis.
+## Texte à l'écran
+3 accroches de 8 mots maximum.
+## Avant de publier
+Une liste courte de points à vérifier, dont l'étiquette « contenu généré par IA » si le profil indique que l'IA est utilisée.
+"""
+
+[operator.settings]
+source = "textes"
