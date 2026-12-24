@@ -10,6 +10,12 @@ Des missions planifiées pour [OpenJarvis](https://github.com/open-jarvis/OpenJa
 
 Le modèle est choisi selon la mémoire du PC. Tes fichiers sont dans « Dossier Jarvis », sur le Bureau. Pour arrêter les démarrages automatiques, supprime « Missions Jarvis » du dossier `shell:startup`.
 
+### Parler à voix haute (Windows)
+
+Double-clique ensuite sur `Installer-Vocal.cmd`, puis ouvre « Jarvis vocal » sur le Bureau. Il écoute, comprend et répond en français, sur ton PC. Ce mode n'a pas accès à Internet, à tes mails ni à ton agenda.
+
+L'installation mesure ton PC pour choisir le modèle. Pour en changer, écris `qwen3.5:2b` (rapide) ou `qwen3.5:4b` (meilleur) dans `%LOCALAPPDATA%\Jarvis\modeles-voix\modele.txt`.
+
 ## Installer sous macOS, Linux ou WSL2
 
 ```bash
