@@ -60,7 +60,9 @@ if (-not $ollama) {
     $setup = Join-Path $env:TEMP 'OllamaSetup.exe'
     $ProgressPreference = 'SilentlyContinue'   # sinon le téléchargement est très lent
     Invoke-WebRequest 'https://ollama.com/download/OllamaSetup.exe' -OutFile $setup -UseBasicParsing
-    Start-Process $setup -ArgumentList '/VERYSILENT', '/NORESTART' -Wait
+    # Pas de -Wait : il attendrait aussi la fermeture d'Ollama, que l'installateur ouvre.
+    $installation = Start-Process $setup -ArgumentList '/VERYSILENT', '/NORESTART' -PassThru
+    $installation.WaitForExit()
     $ollama = Trouver 'ollama' $ollamaSecours
     if (-not $ollama) { throw "Ollama n'a pas pu être installé." }
 }
