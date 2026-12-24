@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import socket
 import sys
 import time
 from datetime import datetime
@@ -54,6 +55,12 @@ def fuseau_local() -> str:
         candidats.append(lien.split("zoneinfo/", 1)[1])
     if Path("/etc/timezone").is_file():
         candidats.append(Path("/etc/timezone").read_text().strip())
+    try:  # Windows, où l'installateur ajoute tzlocal
+        from tzlocal import get_localzone_name
+
+        candidats.append(get_localzone_name())
+    except Exception:
+        pass
     for nom in filter(None, candidats):
         try:
             return ZoneInfo(nom).key
@@ -210,6 +217,13 @@ def synchroniser(planificateur: TaskScheduler, store: SchedulerStore, missions: 
 
 
 def demarrer(missions: dict, intervalle: int) -> None:
+    # Un port local sert de verrou : deux lanceurs feraient chaque mission en double.
+    verrou = socket.socket()
+    try:
+        verrou.bind(("127.0.0.1", 47653))
+        verrou.listen()
+    except OSError:
+        sys.exit("Les missions tournent déjà dans une autre fenêtre.")
     store = SchedulerStore(DOSSIER / "missions.db")
     planificateur = TaskScheduler(store, Lanceur(missions), poll_interval=intervalle)
     synchroniser(planificateur, store, missions)

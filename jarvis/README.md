@@ -2,7 +2,15 @@
 
 Des missions planifiées pour [OpenJarvis](https://github.com/open-jarvis/OpenJarvis). L'IA tourne sur ton ordinateur, gratuitement.
 
-## Installer (macOS, Linux, ou WSL2 sous Windows)
+## Installer sous Windows
+
+1. Télécharge ce dossier et extrais-le (clic droit, « Extraire tout »).
+2. Double-clique sur `Installer-Jarvis.cmd`. Il faut Internet et environ 10 Go libres.
+3. Sur le Bureau, ouvre « Parler a Jarvis ». Les missions démarrent seules à chaque allumage.
+
+Le modèle est choisi selon la mémoire du PC. Tes fichiers sont dans « Dossier Jarvis », sur le Bureau. Pour arrêter les démarrages automatiques, supprime « Missions Jarvis » du dossier `shell:startup`.
+
+## Installer sous macOS, Linux ou WSL2
 
 ```bash
 git clone https://github.com/maidemahamat3-oss/ai-video-saas.git
@@ -12,7 +20,7 @@ cd ai-video-saas/jarvis
 
 Pour utiliser ton profil, place `profil.md` dans ce dossier avant d'installer, ou modifie ensuite `~/Jarvis/profil.md`. Ne le publie pas : le dépôt est public.
 
-## Utiliser
+## Utiliser (macOS, Linux, WSL2)
 
 ```bash
 ~/Jarvis/jarvis-missions demarrer       # suit le planning (laisse la fenêtre ouverte)
@@ -36,7 +44,7 @@ Si l'ordinateur était éteint, la mission manquée est faite au démarrage suiv
 ## À savoir
 
 - Jarvis prépare, tu valides : ces missions ne peuvent ni publier, ni envoyer, ni lancer de commande. Leur seul outil est la recherche web.
-- `jarvis ask`, lui, a accès au terminal par défaut et n'attend pas ta confirmation. Pour l'éviter, retire `shell_exec` et `code_interpreter` de `~/.openjarvis/config.toml`.
+- Sous macOS et Linux, `jarvis ask`, lui, a accès au terminal par défaut et n'attend pas ta confirmation. Pour l'éviter, retire `shell_exec` et `code_interpreter` de `~/.openjarvis/config.toml`.
 - `jarvis scheduler start` ne fait que simuler les tâches. Utilise `jarvis-missions demarrer`.
-- Le modèle de départ (`qwen3.5:2b`) est limité. Avec 16 Go de mémoire, essaie `ollama pull qwen3.5:9b`, puis `jarvis config set intelligence.default_model qwen3.5:9b`.
+- Sous macOS et Linux, le modèle de départ (`qwen3.5:2b`) est limité. Avec 16 Go de mémoire, essaie `ollama pull qwen3.5:9b`, puis `jarvis config set intelligence.default_model qwen3.5:9b`.
 - La recherche web gratuite est limitée. Une clé gratuite You.com (`YOUDOTCOM_API_KEY`) la rend plus fiable.
