@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.88",
+        "--headless",
+        "--no-sandbox",
+        "--isolated",
+        "--executable-path",
+        "${CHROMIUM_PATH:-/opt/pw-browsers/chromium}"
+      ]
+    }
+  }
+}
